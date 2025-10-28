@@ -15,10 +15,20 @@ import time
 
 def get_new_news_from_api_and_update():
     """Gets news from the guardian news using it's API"""
-    news_data = requests.get("https://content.guardianapis.com/search?api-key=e705adff-ca49-414e-89e2-7edede919e2e")
-    news_data = news_data.json()
-
-    news_titles = [article["webTitle"] for article in news_data["response"]["results"]]
+    try:
+        # Use a new API key
+        api_key = "test"  # Replace with your actual API key from https://open-platform.theguardian.com/access/
+        news_data = requests.get(f"https://content.guardianapis.com/search?api-key={api_key}&show-fields=thumbnail")
+        news_data = news_data.json()
+        
+        if "response" not in news_data or "results" not in news_data["response"]:
+            print("Error: Invalid response from Guardian API")
+            return
+            
+        news_titles = [article["webTitle"] for article in news_data["response"]["results"]]
+    except Exception as e:
+        print(f"Error fetching news: {str(e)}")
+        return
     news_publication_dates = [article["webPublicationDate"] for article in news_data["response"]["results"]]
     news_categories = []
 
